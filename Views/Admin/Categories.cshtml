@@ -1,0 +1,531 @@
+﻿@model List<HardwareStore.Models.Category>
+@{
+    ViewData["Title"] = "Управление категориями";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .admin-categories {
+            padding: 40px 0;
+            background-color: var(--white);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+            .admin-header h1 {
+                font-size: 32px;
+                color: var(--dark);
+                margin: 0;
+            }
+
+        .add-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+            .add-btn:hover {
+                background: #333333;
+                color: var(--white);
+                text-decoration: none;
+            }
+
+        .search-box {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            font-size: 16px;
+        }
+
+            .search-input:focus {
+                outline: none;
+                border-color: var(--primary);
+            }
+
+/*         .search-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+        } */
+
+            .search-btn:hover {
+                background: #333333;
+            }
+
+        .categories-table {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            padding: 20px;
+            background: var(--light-gray);
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+            .table-row:last-child {
+                border-bottom: none;
+            }
+
+            .table-row:hover {
+                background: var(--light-gray);
+            }
+
+        .category-info h4 {
+            margin: 0 0 5px 0;
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .category-info p {
+            margin: 0;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .parent-category {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .sort-order {
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+            .status-badge.active {
+                background: var(--success);
+                color: #155724;
+            }
+
+            .status-badge.inactive {
+                background: var(--danger);
+                color: #721c24;
+            }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit {
+            background: var(--info);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+            .btn-edit:hover {
+                background: #138496;
+                text-decoration: none;
+                color: white;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+            .empty-state i {
+                font-size: 64px;
+                margin-bottom: 20px;
+                opacity: 0.5;
+            }
+
+            .empty-state h3 {
+                font-size: 20px;
+                margin-bottom: 10px;
+                color: var(--dark);
+            }
+
+            .empty-state p {
+                font-size: 16px;
+                margin: 0;
+            }
+
+        /* Исправление модального окна */
+        .modal {
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .modal-content {
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 20px auto;
+        }
+
+        @@media (max-width: 768px) {
+            .admin-categories {
+                padding: 20px 0;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .table-header, .table-row {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .actions {
+                justify-content: center;
+            }
+
+            .modal-content {
+                margin: 10px auto;
+                width: 95%;
+            }
+        }
+        /* Исправление модального окна - убираем скроллбар */
+        .modal {
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .modal-content {
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 20px auto;
+            /* Убираем скроллбар но оставляем прокрутку колесиком */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+
+            .modal-content::-webkit-scrollbar {
+                display: none; /* Chrome, Safari and Opera */
+            }
+
+        /* Убедимся что контент модального окна хорошо выглядит */
+        .modal-body {
+            max-height: calc(90vh - 120px);
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+            .modal-body::-webkit-scrollbar {
+                display: none;
+            }
+    </style>
+}
+
+<div class="admin-categories">
+    <div class="container">
+        <div class="admin-header">
+            <h1>Управление категориями</h1>
+            <button class="add-btn" onclick="showAddCategoryModal()">+ Добавить категорию</button>
+        </div>
+
+        <!-- Строка поиска -->
+        <div class="search-box">
+            <form id="searchForm" class="search-form">
+                <input type="text" id="searchQuery" class="search-input" placeholder="Поиск по названию категории..." value="@Context.Request.Query["search"]" />
+                @* <button type="submit" class="search-btn">Поиск</button> *@
+            </form>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="categories-table">
+                <div class="table-header">
+                    <div>Категория</div>
+                    <div>Родительская</div>
+                    <div>Порядок</div>
+                    <div>Статус</div>
+                    <div>Действия</div>
+                </div>
+
+                @foreach (var category in Model)
+                {
+                    <div class="table-row">
+                        <div class="category-info">
+                            <h4>@category.CategoryName</h4>
+                            <p>@(category.CategoryDescription ?? "Без описания")</p>
+                        </div>
+                        <div class="parent-category">
+                            @(category.ParentCategory?.CategoryName ?? "Корневая")
+                        </div>
+                        <div class="sort-order">@category.SortOrder</div>
+                        <div>
+                            <span class="status-badge @(category.IsActive ? "active" : "inactive")">
+                                @(category.IsActive ? "Активна" : "Неактивна")
+                            </span>
+                        </div>
+                        <!-- В таблице категорий обновляем блок actions -->
+                        <div class="actions">
+                            <button class="btn-edit" onclick="editCategory(@category.CategoryID, '@Html.Raw(category.CategoryName.Replace("'", "\\'"))', '@Html.Raw((category.CategoryDescription ?? "").Replace("'", "\\'"))', @(category.ParentCategoryID?.ToString() ?? "null"), @category.SortOrder, @category.IsActive.ToString().ToLower())">Редактировать</button>
+                            <button class="btn-delete" onclick="deleteCategory(@category.CategoryID, '@Html.Raw(category.CategoryName.Replace("'", "\\'"))')">Удалить</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i>📑</i>
+                <h3>Категорий пока нет</h3>
+                <p>Добавьте первую категорию для вашего магазина</p>
+                <button class="add-btn" onclick="showAddCategoryModal()" style="margin-top: 20px;">+ Добавить категорию</button>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Модальное окно для добавления/редактирования категории -->
+<div id="categoryModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header">
+            <span class="close" onclick="closeCategoryModal()">&times;</span>
+            <h2 id="modalTitle">Добавить категорию</h2>
+        </div>
+        <div class="modal-body">
+            <form id="categoryForm">
+                <input type="hidden" id="categoryId" value="0">
+
+                <div class="form-group">
+                    <label for="categoryName">Название категории *</label>
+                    <input type="text" id="categoryName" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoryDescription">Описание</label>
+                    <textarea id="categoryDescription" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="parentCategoryId">Родительская категория</label>
+                    <select id="parentCategoryId" class="form-control">
+                        <option value="">Корневая категория</option>
+                        @foreach (var category in Model.Where(c => c.ParentCategoryID == null && c.IsActive))
+                        {
+                            <option value="@category.CategoryID">@category.CategoryName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sortOrder">Порядок сортировки</label>
+                    <input type="number" id="sortOrder" class="form-control" value="0" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="isActive" checked> Активная категория
+                    </label>
+                </div>
+
+                <button type="submit" class="submit-btn">Сохранить категорию</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Поиск категорий
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const searchQuery = document.getElementById('searchQuery').value;
+            window.location.href = '@Url.Action("Categories", "Admin")' + '?search=' + encodeURIComponent(searchQuery);
+        });
+
+        function showAddCategoryModal() {
+            document.getElementById('modalTitle').textContent = 'Добавить категорию';
+            document.getElementById('categoryId').value = '0';
+            document.getElementById('categoryForm').reset();
+            document.getElementById('isActive').checked = true;
+            document.getElementById('parentCategoryId').value = '';
+            document.getElementById('sortOrder').value = '0';
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryDescription').value = '';
+            document.getElementById('categoryModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function editCategory(id, name, description, parentId, sortOrder, isActive) {
+            console.log('Editing category:', { id, name, description, parentId, sortOrder, isActive });
+
+            document.getElementById('modalTitle').textContent = 'Редактировать категорию';
+            document.getElementById('categoryId').value = id;
+            document.getElementById('categoryName').value = name || '';
+            document.getElementById('categoryDescription').value = description || '';
+            document.getElementById('parentCategoryId').value = parentId || '';
+            document.getElementById('sortOrder').value = sortOrder || '0';
+            document.getElementById('isActive').checked = isActive;
+
+            document.getElementById('categoryModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Добавляем функцию удаления категории
+        function deleteCategory(categoryId, categoryName) {
+            if (confirm(`Вы уверены, что хотите удалить категорию "${categoryName}"?`)) {
+                const requestData = {
+                    id: categoryId
+                };
+
+                fetch('@Url.Action("DeleteCategory", "Admin")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify(requestData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification(data.message, 'success');
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        showNotification(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('Произошла ошибка при удалении категории', 'error');
+                });
+            }
+        }
+
+        document.getElementById('categoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const categoryData = {
+                CategoryID: parseInt(document.getElementById('categoryId').value) || 0,
+                CategoryName: document.getElementById('categoryName').value.trim(),
+                CategoryDescription: document.getElementById('categoryDescription').value.trim(),
+                ParentCategoryID: document.getElementById('parentCategoryId').value ?
+                    parseInt(document.getElementById('parentCategoryId').value) : null,
+                SortOrder: parseInt(document.getElementById('sortOrder').value) || 0,
+                IsActive: document.getElementById('isActive').checked
+            };
+
+            console.log('Saving category:', categoryData);
+
+            // Базовая валидация
+            if (!categoryData.CategoryName) {
+                showNotification('Название категории обязательно', 'error');
+                return;
+            }
+
+            fetch('@Url.Action("SaveCategory", "Admin")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify(categoryData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    closeCategoryModal();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Произошла ошибка при сохранении категории', 'error');
+            });
+        });
+
+        // Закрытие модального окна при клике вне его
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('categoryModal');
+            if (event.target == modal) {
+                closeCategoryModal();
+            }
+        });
+
+        // Закрытие модального окна при нажатии Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeCategoryModal();
+            }
+        });
+    </script>
+}
+}

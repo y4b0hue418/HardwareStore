@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HardwareStore</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a class="logo" asp-controller="Home" asp-action="Index">HARDWARESTORE</a>
+
+                <!-- Строка поиска -->
+                <div class="search-container">
+                    <input type="text" id="globalSearch" class="search-input" placeholder="Поиск товаров..." />
+                    <button class="search-btn" onclick="performGlobalSearch()">🔍</button>
+                    
+                </div>
+                <div id="searchResults" class="search-results"></div>
+                <nav>
+                    <ul>
+                        <li><a asp-controller="Home" asp-action="Index">Главная</a></li>
+                        <li><a asp-controller="Catalog" asp-action="Index">Каталог</a></li>
+                        <li><a asp-controller="Cart" asp-action="Orders">Мои заказы</a></li>
+                        <li class="auth-buttons" id="authButtons">
+                            <!-- Содержимое будет заполнено через JavaScript -->
+                        </li>
+                        <li>
+                            <a asp-controller="Cart" asp-action="Index" class="cart-icon">
+                                🛒
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- Подвал -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>HARDWARESTORE</h3>
+                    <ul>
+                        <li><a href="#">О компании</a></li>
+                        <li><a href="#">Вакансии</a></li>
+                        <li><a href="#">Партнеры</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Помощь</h3>
+                    <ul>
+                        <li><a href="#">Доставка и оплата</a></li>
+                        <li><a href="#">Гарантия</a></li>
+                        <li><a href="#">Возврат товара</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Контакты</h3>
+                    <ul>
+                        <li>Телефон: +7 (999) 123-45-67</li>
+                        <li>Email: info@hardwarestore.ru</li>
+                        <li>Адрес: г. Москва, ул. Компьютерная, д. 15</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 HardwareStore. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальные окна (всегда на странице) -->
+    <partial name="_LoginModal" />
+    <partial name="_RegisterModal" />
+
+    <!-- Антифорджер-токен для AJAX запросов -->
+    @Html.AntiForgeryToken()
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // Глобальный поиск товаров
+        function performGlobalSearch() {
+            const searchTerm = document.getElementById('globalSearch').value.trim();
+            if (searchTerm.length < 2) {
+                document.getElementById('searchResults').style.display = 'none';
+                return;
+            }
+
+            fetch(`/Catalog/Search?query=${encodeURIComponent(searchTerm)}`)
+                .then(response => response.json())
+                .then(products => {
+                    const resultsContainer = document.getElementById('searchResults');
+                    resultsContainer.innerHTML = '';
+
+                    if (products.length > 0) {
+                        products.forEach(product => {
+                            const productElement = document.createElement('a');
+                            productElement.href = `/Product/Details/${product.productID}`;
+                            productElement.className = 'search-result-item';
+                            productElement.innerHTML = `
+                                <div class="search-product-name">${product.productName}</div>
+                                <div class="search-product-price">${product.price.toFixed(2)} ₽</div>
+                            `;
+                            resultsContainer.appendChild(productElement);
+                        });
+                        resultsContainer.style.display = 'block';
+                    } else {
+                        resultsContainer.innerHTML = '<div class="search-no-results">Товары не найдены</div>';
+                        resultsContainer.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Search error:', error);
+                });
+        }
+
+        // Поиск при нажатии Enter
+        document.getElementById('globalSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performGlobalSearch();
+            }
+        });
+
+        // Скрытие результатов при клике вне области поиска
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-container')) {
+                document.getElementById('searchResults').style.display = 'none';
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

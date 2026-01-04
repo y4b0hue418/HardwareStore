@@ -1,0 +1,637 @@
+﻿@model HardwareStore.Models.Product
+@{
+    ViewData["Title"] = $"{Model.ProductName} - HardwareStore";
+    var relatedProducts = ViewBag.RelatedProducts as List<HardwareStore.Models.Product> ?? new List<HardwareStore.Models.Product>();
+}
+
+<!-- Хлебные крошки -->
+<div class="container">
+    <div class="breadcrumbs">
+        <a asp-controller="Home" asp-action="Index">Главная</a> /
+        <a asp-controller="Catalog" asp-action="Index">Каталог</a> /
+        <span>@Model.ProductName</span>
+    </div>
+</div>
+
+<!-- Детали товара -->
+<section class="product-details">
+    <div class="container">
+        <!-- Название товара -->
+        <h1 class="product-title">@Model.ProductName</h1>
+
+        <!-- Основной контент -->
+        <div class="product-details-content">
+            <!-- Изображение товара -->
+            <div class="product-gallery">
+                <div class="main-image">
+                    <img src="@Model.ImageUrl" alt="@Model.ProductName"
+                         onerror="this.src='/images/products/default.png'"
+                         id="mainProductImage">
+                </div>
+            </div>
+
+            <!-- Информация о товаре -->
+            <div class="product-info-container">
+                <!-- Цены и кнопка добавления -->
+                <div class="product-pricing-section">
+                    <div class="product-pricing">
+                        <div class="current-price">@Model.Price.ToPriceString()</div>
+                        @if (Model.OldPrice.HasValue)
+                        {
+                            <div class="old-price">@Model.OldPrice.Value.ToPriceString()</div>
+                        }
+                    </div>
+
+                    <!-- Кнопка добавления в корзину -->
+                    <div class="product-actions">
+                        <button class="btn-primary btn-large add-to-cart-single"
+                                data-product-id="@Model.ProductID"
+                                @(Model.StockQuantity == 0 ? "disabled" : "")>
+                            @if (Model.StockQuantity > 0)
+                            {
+                                <text>Добавить в корзину</text>
+                            }
+                            else
+                            {
+                                <text>Нет в наличии</text>
+                            }
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Наличие и артикул -->
+                <div class="product-stock">
+                    @if (Model.StockQuantity > 0)
+                    {
+                        <div class="stock-available">✓ В наличии (@Model.StockQuantity шт.)</div>
+                    }
+                    else
+                    {
+                        <div class="stock-unavailable">✗ Нет в наличии</div>
+                    }
+                    <div class="product-sku">Артикул: @Model.SKU</div>
+                </div>
+
+                <!-- Характеристики -->
+                <div class="product-specs">
+                    <h3>Характеристики</h3>
+                    <div class="specs-grid">
+                        @if (!string.IsNullOrEmpty(Model.Brand?.BrandName))
+                        {
+                            <div class="spec-item">
+                                <span class="spec-name">Бренд:</span>
+                                <span class="spec-value">@Model.Brand.BrandName</span>
+                            </div>
+                        }
+                        @if (Model.WarrantyMonths.HasValue)
+                        {
+                            <div class="spec-item">
+                                <span class="spec-name">Гарантия:</span>
+                                <span class="spec-value">@Model.WarrantyMonths месяцев</span>
+                            </div>
+                        }
+                        @if (Model.Weight.HasValue)
+                        {
+                            <div class="spec-item">
+                                <span class="spec-name">Вес:</span>
+                                <span class="spec-value">@Model.Weight кг</span>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Dimensions))
+                        {
+                            <div class="spec-item">
+                                <span class="spec-name">Размеры:</span>
+                                <span class="spec-value">@Model.Dimensions</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Описание товара -->
+        @if (!string.IsNullOrEmpty(Model.ProductDescription))
+        {
+            <div class="product-description-section">
+                <h2>Описание</h2>
+                <div class="description-content">
+                    @Html.Raw(Model.ProductDescription.Replace("\n", "<br>"))
+                </div>
+            </div>
+        }
+
+        <!-- Похожие товары -->
+        @if (relatedProducts.Any())
+        {
+            <div class="related-products">
+                <h2>Похожие товары</h2>
+                <div class="related-products-grid">
+                    @foreach (var product in relatedProducts)
+                    {
+                        <div class="product-card">
+                            <div class="product-img">
+                                <a href="/Product/Details/@product.ProductID" class="product-image-link">
+                                    <img src="@product.ImageUrl" alt="@product.ProductName"
+                                         onerror="this.src='/images/products/default.png'">
+                                </a>
+                                @if (product.IsFeatured)
+                                {
+                                    <div class="product-badge">Хит</div>
+                                }
+                                else if (product.StockQuantity < 5)
+                                {
+                                    <div class="product-badge">Осталось мало</div>
+                                }
+                            </div>
+                            <div class="product-content">
+                                <div class="product-category">@(product.Category?.CategoryName ?? "Без категории")</div>
+                                <h3 class="product-name">
+                                    <a href="/Product/Details/@product.ProductID" class="product-name-link">
+                                        @product.ProductName
+                                    </a>
+                                </h3>
+                                <p class="product-description">@(product.ProductDescription?.Length > 100 ? product.ProductDescription.Substring(0, 100) + "..." : product.ProductDescription ?? "Описание отсутствует")</p>
+                                <div class="product-price">
+                                    @product.Price.ToPriceString()
+                                    @if (product.OldPrice.HasValue)
+                                    {
+                                        <span class="old-price">@product.OldPrice.Value.ToPriceString()</span>
+                                    }
+                                </div>
+                                <button class="add-to-cart" data-product-id="@product.ProductID" @(product.StockQuantity == 0 ? "disabled" : "")>
+                                    @if (product.StockQuantity > 0)
+                                    {
+                                        <text>В корзину</text>
+                                    }
+                                    else
+                                    {
+                                        <text>Нет в наличии</text>
+                                    }
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .product-details {
+            padding: 20px 0 60px;
+        }
+
+        .product-title {
+            font-size: 24px;
+            color: var(--dark);
+            margin: 20px 0;
+            line-height: 1.2;
+            font-weight: 600;
+        }
+
+        .product-details-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+            align-items: start;
+        }
+
+        .product-gallery {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .main-image {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+            .main-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+        .product-info-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .product-pricing-section {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .product-pricing {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .current-price {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .old-price {
+            font-size: 20px;
+            color: var(--gray);
+            text-decoration: line-through;
+            margin: 0;
+        }
+
+        .product-actions {
+            margin: 0;
+        }
+
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 16px;
+            width: 100%;
+            height: 50px;
+        }
+
+        .product-stock {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 20px 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin: 0;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .stock-available {
+            color: var(--success);
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .stock-unavailable {
+            color: var(--danger);
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .product-sku {
+            color: var(--gray);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .product-specs {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin: 0;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .product-specs h3 {
+                margin-bottom: 20px;
+                color: var(--dark);
+                font-size: 20px;
+                font-weight: 600;
+                flex-shrink: 0;
+            }
+
+        .specs-grid {
+            display: grid;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+            .spec-item:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+        .spec-name {
+            color: var(--gray);
+            font-size: 15px;
+        }
+
+        .spec-value {
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .product-description-section {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+            .product-description-section h2 {
+                margin-bottom: 20px;
+                color: var(--dark);
+                font-size: 22px;
+                font-weight: 600;
+            }
+
+        .description-content {
+            line-height: 1.6;
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .related-products {
+            margin-top: 40px;
+        }
+
+            .related-products h2 {
+                margin-bottom: 25px;
+                color: var(--dark);
+                font-size: 22px;
+                font-weight: 600;
+                text-align: center;
+            }
+
+        .related-products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        /* Стили карточек товаров */
+        .product-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+            .product-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            }
+
+        .product-img {
+            height: 180px;
+            background: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .product-img img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                transition: transform 0.3s;
+            }
+
+        .product-card:hover .product-img img {
+            transform: scale(1.05);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary);
+            color: var(--white);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .product-content {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-category {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .product-name {
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 15px;
+            line-height: 1.3;
+            height: 2.6em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .product-description {
+            color: var(--gray);
+            margin-bottom: 12px;
+            font-size: 13px;
+            flex-grow: 1;
+            height: 2.8em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .old-price {
+            font-size: 13px;
+            color: var(--gray);
+            text-decoration: line-through;
+            margin-left: 6px;
+        }
+
+        .add-to-cart {
+            background: var(--white);
+            color: var(--primary);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 500;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+            .add-to-cart:hover {
+                background: var(--primary);
+                color: var(--white);
+            }
+
+            .add-to-cart:disabled {
+                background: var(--light-gray);
+                color: var(--gray);
+                cursor: not-allowed;
+            }
+
+        /* Стили для ссылок */
+        .product-image-link {
+            display: block;
+            width: 100%;
+            height: 100%;
+            text-decoration: none;
+        }
+
+        .product-name-link {
+            color: var(--dark);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+            .product-name-link:hover {
+                color: var(--primary);
+                text-decoration: none;
+            }
+
+        /* Адаптивность */
+        @@media (max-width: 1200px) {
+            .product-details-content {
+                grid-template-columns: 350px 1fr;
+                gap: 30px;
+            }
+        }
+
+        @@media (max-width: 1024px) {
+            .product-details-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .product-gallery {
+                position: static;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .related-products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .related-products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-title {
+                font-size: 20px;
+            }
+
+            .current-price {
+                font-size: 28px;
+            }
+
+            .old-price {
+                font-size: 18px;
+            }
+
+            .btn-large {
+                width: 100%;
+            }
+
+            .product-pricing-section,
+            .product-stock,
+            .product-specs,
+            .product-description-section {
+                padding: 20px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .product-description-section,
+            .product-specs,
+            .product-pricing-section,
+            .product-stock {
+                padding: 15px;
+            }
+
+            .product-content {
+                padding: 12px;
+            }
+
+            .product-pricing {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .current-price {
+                font-size: 24px;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Добавление в корзину со страницы товара
+        document.addEventListener('DOMContentLoaded', function() {
+            const addToCartBtn = document.querySelector('.add-to-cart-single');
+            if (addToCartBtn) {
+                addToCartBtn.addEventListener('click', function() {
+                    const productId = this.getAttribute('data-product-id');
+                    if (productId) {
+                        addToCart(parseInt(productId), 1);
+                    }
+                });
+            }
+
+            // Обработка добавления в корзину для похожих товаров
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('add-to-cart') && !e.target.disabled) {
+                    const productId = e.target.getAttribute('data-product-id');
+                    addToCart(parseInt(productId));
+                }
+            });
+        });
+    </script>
+}

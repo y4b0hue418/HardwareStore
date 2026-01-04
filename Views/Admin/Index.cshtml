@@ -1,0 +1,347 @@
+﻿@model HardwareStore.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Админ-панель";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .admin-dashboard {
+            padding: 40px 0;
+            background-color: var(--white);
+        }
+
+        .admin-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+            .admin-header h1 {
+                font-size: 36px;
+                color: var(--dark);
+                margin-bottom: 10px;
+            }
+
+            .admin-header p {
+                color: var(--gray);
+                font-size: 18px;
+            }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            }
+
+            .stat-card h3 {
+                font-size: 14px;
+                color: var(--gray);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                margin-bottom: 10px;
+            }
+
+            .stat-card .value {
+                font-size: 36px;
+                font-weight: bold;
+                color: var(--primary);
+                margin-bottom: 5px;
+            }
+
+            .stat-card .trend {
+                font-size: 14px;
+                color: var(--success);
+            }
+
+        .admin-nav {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .nav-card {
+            background: var(--light-gray);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--dark);
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+            .nav-card:hover {
+                background: var(--primary);
+                color: var(--white);
+                text-decoration: none;
+                transform: translateY(-3px);
+            }
+
+            .nav-card i {
+                font-size: 32px;
+                margin-bottom: 15px;
+                display: block;
+            }
+
+            .nav-card h3 {
+                font-size: 18px;
+                margin-bottom: 5px;
+            }
+
+            .nav-card p {
+                font-size: 14px;
+                opacity: 0.8;
+                margin: 0;
+            }
+
+        .recent-orders {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+            .recent-orders h2 {
+                font-size: 24px;
+                color: var(--dark);
+                margin-bottom: 25px;
+                padding-bottom: 15px;
+                border-bottom: 1px solid var(--border);
+            }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .order-item:last-child {
+                border-bottom: none;
+            }
+
+            .order-item .order-info h4 {
+                margin: 0 0 5px 0;
+                color: var(--dark);
+                font-size: 16px;
+            }
+
+            .order-item .order-info p {
+                margin: 0;
+                color: var(--gray);
+                font-size: 14px;
+            }
+
+            .order-item .order-meta {
+                text-align: right;
+            }
+
+                .order-item .order-meta .amount {
+                    font-weight: bold;
+                    color: var(--primary);
+                    font-size: 16px;
+                }
+
+                .order-item .order-meta .status {
+                    padding: 4px 12px;
+                    border-radius: 15px;
+                    font-size: 12px;
+                    font-weight: 500;
+                }
+
+                    .order-item .order-meta .status.pending {
+                        background: var(--warning);
+                        color: #856404;
+                    }
+
+                    .order-item .order-meta .status.processing {
+                        background: var(--info);
+                        color: #0c5460;
+                    }
+
+                    .order-item .order-meta .status.shipped {
+                        background: var(--info);
+                        color: #0c5460;
+                    }
+
+                    .order-item .order-meta .status.delivered {
+                        background: var(--success);
+                        color: #155724;
+                    }
+
+                    .order-item .order-meta .status.cancelled {
+                        background: var(--danger);
+                        color: #721c24;
+                    }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+            .empty-state i {
+                font-size: 48px;
+                margin-bottom: 20px;
+                opacity: 0.5;
+            }
+
+            .empty-state p {
+                font-size: 16px;
+                margin: 0;
+            }
+
+        @@media (max-width: 768px) {
+            .admin-dashboard {
+                padding: 20px 0;
+            }
+
+            .admin-header h1 {
+                font-size: 28px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .nav-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+                .stat-card .value {
+                    font-size: 28px;
+                }
+        }
+    </style>
+}
+
+<div class="admin-dashboard">
+    <div class="container">
+        <div class="admin-header">
+            <h1>Админ-панель</h1>
+            <p>Управление интернет-магазином HardwareStore</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Товары</h3>
+                <div class="value">@Model.TotalProducts</div>
+                <div class="trend">+5 за неделю</div>
+            </div>
+            <div class="stat-card">
+                <h3>Заказы</h3>
+                <div class="value">@Model.TotalOrders</div>
+                <div class="trend">@Model.PendingOrders ожидают</div>
+            </div>
+            <div class="stat-card">
+                <h3>Пользователи</h3>
+                <div class="value">@Model.TotalUsers</div>
+                <div class="trend">+12 за месяц</div>
+            </div>
+            <div class="stat-card">
+                <h3>Доход</h3>
+                <div class="value">@(Model.TotalOrders * 1000) ₽</div>
+                <div class="trend">+8.2% за месяц</div>
+            </div>
+        </div>
+
+        <div class="admin-nav">
+            <div class="nav-grid">
+                <a href="@Url.Action("Products", "Admin")" class="nav-card">
+                    <i>📦</i>
+                    <h3>Товары</h3>
+                    <p>Управление каталогом</p>
+                </a>
+                <a href="@Url.Action("Orders", "Admin")" class="nav-card">
+                    <i>📋</i>
+                    <h3>Заказы</h3>
+                    <p>Обработка заказов</p>
+                </a>
+                <a href="@Url.Action("Users", "Admin")" class="nav-card">
+                    <i>👥</i>
+                    <h3>Пользователи</h3>
+                    <p>Управление клиентами</p>
+                </a>
+                <a href="@Url.Action("Categories", "Admin")" class="nav-card">
+                    <i>📑</i>
+                    <h3>Категории</h3>
+                    <p>Управление категориями</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="recent-orders">
+            <h2>Последние заказы</h2>
+            @if (Model.RecentOrders.Any())
+            {
+                foreach (var order in Model.RecentOrders)
+                {
+                    <div class="order-item">
+                        <div class="order-info">
+                            <h4>@order.OrderNumber</h4>
+                            <p>@order.UserName • @order.OrderDate.ToString("dd.MM.yyyy HH:mm")</p>
+                        </div>
+                        <div class="order-meta">
+                            <div class="amount">@order.TotalAmount.ToString("N2") ₽</div>
+                            <div class="status @order.Status.ToLower()">@GetStatusText(order.Status)</div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i>📋</i>
+                    <p>Нет recent заказов</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusText(string status)
+    {
+        return status switch
+        {
+            "Pending" => "Ожидает",
+            "Processing" => "В обработке",
+            "Shipped" => "Отправлен",
+            "Delivered" => "Доставлен",
+            "Cancelled" => "Отменен",
+            _ => status
+        };
+    }
+}

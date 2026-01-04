@@ -1,0 +1,466 @@
+﻿@model HardwareStore.Models.User
+@{
+    ViewData["Title"] = "Детали пользователя";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .user-details {
+            padding: 40px 0;
+            background-color: var(--white);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+            .admin-header h1 {
+                font-size: 32px;
+                color: var(--dark);
+                margin: 0;
+            }
+
+        .back-btn {
+            background: transparent;
+            color: var(--dark);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+            .back-btn:hover {
+                background: var(--light-gray);
+                text-decoration: none;
+                color: var(--dark);
+            }
+
+        .user-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .user-info h2 {
+            margin: 0 0 10px 0;
+            color: var(--dark);
+            font-size: 24px;
+        }
+
+        .user-meta {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .user-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+            .user-status.active {
+                background: var(--success);
+                color: #155724;
+            }
+
+            .user-status.inactive {
+                background: var(--danger);
+                color: #721c24;
+            }
+
+            .user-status.admin {
+                background: var(--warning);
+                color: #856404;
+            }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section h3 {
+            margin: 0 0 15px 0;
+            color: var(--dark);
+            font-size: 18px;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+        }
+
+            .info-item label {
+                font-weight: 600;
+                color: var(--dark);
+                display: block;
+                margin-bottom: 5px;
+            }
+
+            .info-item span {
+                color: var(--gray);
+            }
+
+        .status-control {
+            margin-top: 20px;
+        }
+
+            .status-control label {
+                display: block;
+                margin-bottom: 10px;
+                font-weight: 600;
+                color: var(--dark);
+            }
+
+        .status-toggle {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+            .status-toggle input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+            .status-toggle .slider {
+                position: absolute;
+                cursor: pointer;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: #ccc;
+                transition: .4s;
+                border-radius: 34px;
+            }
+
+                .status-toggle .slider:before {
+                    position: absolute;
+                    content: "";
+                    height: 26px;
+                    width: 26px;
+                    left: 4px;
+                    bottom: 4px;
+                    background-color: white;
+                    transition: .4s;
+                    border-radius: 50%;
+                }
+
+            .status-toggle input:checked + .slider {
+                background-color: var(--success);
+            }
+
+                .status-toggle input:checked + .slider:before {
+                    transform: translateX(26px);
+                }
+
+        .orders-section {
+            margin-top: 30px;
+        }
+
+            .orders-section h3 {
+                margin: 0 0 20px 0;
+                color: var(--dark);
+                font-size: 18px;
+            }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+            .orders-table th {
+                background: var(--light-gray);
+                padding: 12px 15px;
+                text-align: left;
+                font-weight: 600;
+                color: var(--dark);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .orders-table td {
+                padding: 12px 15px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .orders-table tr:last-child td {
+                border-bottom: none;
+            }
+
+        .order-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+            .order-status.pending {
+                background: var(--warning);
+                color: #856404;
+            }
+
+            .order-status.processing {
+                background: var(--info);
+                color: #0c5460;
+            }
+
+            .order-status.shipped {
+                background: var(--info);
+                color: #0c5460;
+            }
+
+            .order-status.delivered {
+                background: var(--success);
+                color: #155724;
+            }
+
+            .order-status.cancelled {
+                background: var(--danger);
+                color: #721c24;
+            }
+
+        .empty-orders {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+            .empty-orders i {
+                font-size: 48px;
+                margin-bottom: 15px;
+                opacity: 0.5;
+            }
+
+        @@media (max-width: 768px) {
+            .user-details {
+                padding: 20px 0;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .user-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .orders-table {
+                font-size: 14px;
+            }
+
+                .orders-table th,
+                .orders-table td {
+                    padding: 8px 10px;
+                }
+        }
+    </style>
+}
+
+<div class="user-details">
+    <div class="container">
+        <div class="admin-header">
+            <h1>Детали пользователя</h1>
+            <a href="@Url.Action("Users", "Admin")" class="back-btn">← Назад к пользователям</a>
+        </div>
+
+        <div class="user-card">
+            <div class="user-header">
+                <div class="user-info">
+                    <h2>@Model.FirstName</h2>
+                    <div class="user-meta">
+                        Email: @Model.Email |
+                        Зарегистрирован: @Model.RegistrationDate.ToString("dd.MM.yyyy HH:mm")
+                    </div>
+                </div>
+                <div class="user-status @(Model.IsActive ? "active" : "inactive") @(Model.IsAdmin ? "admin" : "")">
+                    @if (Model.IsAdmin)
+                    {
+                        <text>Администратор</text>
+                    }
+                    else
+                    {
+                        <text>@(Model.IsActive ? "Активен" : "Неактивен")</text>
+                    }
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-section">
+                    <h3>Основная информация</h3>
+                    <div class="info-item">
+                        <label>Имя:</label>
+                        <span>@Model.FirstName</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Email:</label>
+                        <span>@Model.Email</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Дата регистрации:</label>
+                        <span>@Model.RegistrationDate.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Последний вход:</label>
+                        <span>@(Model.LastLogin?.ToString("dd.MM.yyyy HH:mm") ?? "Никогда")</span>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>Статистика</h3>
+                    <div class="info-item">
+                        <label>Всего заказов:</label>
+                        <span>@(Model.Orders?.Count ?? 0)</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Общая сумма заказов:</label>
+                        <span>@((Model.Orders?.Sum(o => o.TotalAmount) ?? 0).ToString("N2")) ₽</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Роль:</label>
+                        <span>@(Model.IsAdmin ? "Администратор" : "Пользователь")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-control">
+                <label>Статус аккаунта:</label>
+                <label class="status-toggle">
+                    <input type="checkbox" @(Model.IsActive ? "checked" : "") onchange="updateUserStatus(@Model.UserID, this.checked)">
+                    <span class="slider"></span>
+                </label>
+                <span style="margin-left: 10px; font-size: 14px; color: var(--gray);">
+                    @(Model.IsActive ? "Активен" : "Неактивен")
+                </span>
+            </div>
+        </div>
+
+        <div class="user-card">
+            <div class="orders-section">
+                <h3>История заказов</h3>
+
+                @if (Model.Orders?.Any() == true)
+                {
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Номер заказа</th>
+                                <th>Дата</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Товаров</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate))
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="@Url.Action("OrderDetails", "Admin", new { id = order.OrderID })" style="color: var(--primary); text-decoration: none;">
+                                            @order.OrderNumber
+                                        </a>
+                                    </td>
+                                    <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@order.TotalAmount.ToString("N2") ₽</td>
+                                    <td>
+                                        <span class="order-status @order.Status.ToLower()">
+                                            @GetStatusText(order.Status)
+                                        </span>
+                                    </td>
+                                    <td>@order.OrderItems.Count</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-orders">
+                        <i>📋</i>
+                        <p>У пользователя пока нет заказов</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateUserStatus(userId, isActive) {
+            fetch('@Url.Action("UpdateUserStatus", "Admin")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({ userId: userId, isActive: isActive })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showNotification(data.message, 'error');
+                    // Восстанавливаем предыдущее состояние
+                    const checkbox = document.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !isActive;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Произошла ошибка при обновлении статуса', 'error');
+                // Восстанавливаем предыдущее состояние
+                const checkbox = document.querySelector('input[type="checkbox"]');
+                checkbox.checked = !isActive;
+            });
+        }
+    </script>
+}
+
+@functions {
+    string GetStatusText(string status)
+    {
+        return status switch
+        {
+            "Pending" => "Ожидает",
+            "Processing" => "В обработке",
+            "Shipped" => "Отправлен",
+            "Delivered" => "Доставлен",
+            "Cancelled" => "Отменен",
+            _ => status
+        };
+    }
+}

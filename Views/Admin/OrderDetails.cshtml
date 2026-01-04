@@ -1,0 +1,365 @@
+﻿@model HardwareStore.Models.Order
+@{
+    ViewData["Title"] = "Детали заказа";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .order-details {
+            padding: 40px 0;
+            background-color: var(--white);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+            .admin-header h1 {
+                font-size: 32px;
+                color: var(--dark);
+                margin: 0;
+            }
+
+        .back-btn {
+            background: transparent;
+            color: var(--dark);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+            .back-btn:hover {
+                background: var(--light-gray);
+                text-decoration: none;
+                color: var(--dark);
+            }
+
+        .order-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-info h2 {
+            margin: 0 0 10px 0;
+            color: var(--dark);
+            font-size: 24px;
+        }
+
+        .order-meta {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .order-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+            .order-status.pending {
+                background: var(--warning);
+                color: #856404;
+            }
+
+            .order-status.processing {
+                background: var(--info);
+                color: #0c5460;
+            }
+
+            .order-status.shipped {
+                background: var(--info);
+                color: #0c5460;
+            }
+
+            .order-status.delivered {
+                background: var(--success);
+                color: #155724;
+            }
+
+            .order-status.cancelled {
+                background: var(--danger);
+                color: #721c24;
+            }
+
+        .customer-info, .order-summary {
+            margin-bottom: 30px;
+        }
+
+            .customer-info h3, .order-summary h3 {
+                margin: 0 0 15px 0;
+                color: var(--dark);
+                font-size: 18px;
+            }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+        }
+
+            .info-item label {
+                font-weight: 600;
+                color: var(--dark);
+                display: block;
+                margin-bottom: 5px;
+            }
+
+            .info-item span {
+                color: var(--gray);
+            }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+            .items-table th {
+                background: var(--light-gray);
+                padding: 15px;
+                text-align: left;
+                font-weight: 600;
+                color: var(--dark);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .items-table td {
+                padding: 15px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .items-table tr:last-child td {
+                border-bottom: none;
+            }
+
+        .total-row {
+            font-weight: 600;
+            background: var(--light-gray);
+        }
+
+        .status-control {
+            margin-top: 20px;
+        }
+
+            .status-control label {
+                display: block;
+                margin-bottom: 10px;
+                font-weight: 600;
+                color: var(--dark);
+            }
+
+        .status-select {
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--white);
+            font-size: 14px;
+            width: 200px;
+        }
+
+        @@media (max-width: 768px) {
+            .order-details {
+                padding: 20px 0;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .order-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .items-table {
+                font-size: 14px;
+            }
+
+                .items-table th,
+                .items-table td {
+                    padding: 10px 5px;
+                }
+        }
+    </style>
+}
+
+<div class="order-details">
+    <div class="container">
+        <div class="admin-header">
+            <h1>Детали заказа</h1>
+            <a href="@Url.Action("Orders", "Admin")" class="back-btn">← Назад к заказам</a>
+        </div>
+
+        <div class="order-card">
+            <div class="order-header">
+                <div class="order-info">
+                    <h2>Заказ @Model.OrderNumber</h2>
+                    <div class="order-meta">
+                        Создан: @Model.OrderDate.ToString("dd.MM.yyyy HH:mm") |
+                        Клиент: @Model.User?.FirstName (@Model.User?.Email)
+                    </div>
+                </div>
+                <div class="order-status @Model.Status.ToLower()">
+                    @GetStatusText(Model.Status)
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="customer-info">
+                    <h3>Информация о клиенте</h3>
+                    <div class="info-item">
+                        <label>Имя:</label>
+                        <span>@Model.User?.FirstName</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Email:</label>
+                        <span>@Model.User?.Email</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Дата регистрации:</label>
+                        <span>@Model.User?.RegistrationDate.ToString("dd.MM.yyyy")</span>
+                    </div>
+                </div>
+
+                <div class="order-summary">
+                    <h3>Информация о заказе</h3>
+                    <div class="info-item">
+                        <label>Способ оплаты:</label>
+                        <span>@Model.PaymentMethod</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Статус оплаты:</label>
+                        <span>@Model.PaymentStatus</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Общая сумма:</label>
+                        <span>@Model.TotalAmount.ToString("N2") ₽</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="info-item">
+                            <label>Примечания:</label>
+                            <span>@Model.Notes</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="status-control">
+                <label>Изменить статус заказа:</label>
+                <select class="status-select" onchange="updateOrderStatus(@Model.OrderID, this.value)">
+                    <option value="Pending" selected="@(Model.Status == "Pending")">Ожидает</option>
+                    <option value="Processing" selected="@(Model.Status == "Processing")">В обработке</option>
+                    <option value="Shipped" selected="@(Model.Status == "Shipped")">Отправлен</option>
+                    <option value="Delivered" selected="@(Model.Status == "Delivered")">Доставлен</option>
+                    <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Отменен</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="order-card">
+            <h3>Товары в заказе</h3>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Товар</th>
+                        <th>Цена</th>
+                        <th>Количество</th>
+                        <th>Сумма</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>@item.Product?.ProductName</td>
+                            <td>@item.UnitPrice.ToString("N2") ₽</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.TotalPrice.ToString("N2") ₽</td>
+                        </tr>
+                    }
+                    <tr class="total-row">
+                        <td colspan="3" style="text-align: right;"><strong>Итого:</strong></td>
+                        <td><strong>@Model.TotalAmount.ToString("N2") ₽</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateOrderStatus(orderId, status) {
+            fetch('@Url.Action("UpdateOrderStatus", "Admin")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({ orderId: orderId, status: status })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Произошла ошибка при обновлении статуса', 'error');
+            });
+        }
+    </script>
+}
+
+@functions {
+    string GetStatusText(string status)
+    {
+        return status switch
+        {
+            "Pending" => "Ожидает",
+            "Processing" => "В обработке",
+            "Shipped" => "Отправлен",
+            "Delivered" => "Доставлен",
+            "Cancelled" => "Отменен",
+            _ => status
+        };
+    }
+}

@@ -1,0 +1,436 @@
+﻿@model List<HardwareStore.Models.Product>
+@{
+    ViewData["Title"] = "Управление товарами";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .admin-products {
+            padding: 40px 0;
+            background-color: var(--white);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+            .admin-header h1 {
+                font-size: 32px;
+                color: var(--dark);
+                margin: 0;
+            }
+
+        .add-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+            .add-btn:hover {
+                background: #333333;
+                color: var(--white);
+                text-decoration: none;
+            }
+
+        .search-box {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            font-size: 16px;
+        }
+
+            .search-input:focus {
+                outline: none;
+                border-color: var(--primary);
+            }
+
+/*         .search-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+            .search-btn:hover {
+                background: #333333;
+            } */
+
+        .products-table {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            padding: 20px;
+            background: var(--light-gray);
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+            .table-row:last-child {
+                border-bottom: none;
+            }
+
+            .table-row:hover {
+                background: var(--light-gray);
+            }
+
+        .product-info h4 {
+            margin: 0 0 5px 0;
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .product-info p {
+            margin: 0;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .price {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .stock {
+            text-align: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 20px;
+        }
+
+            .stock.in-stock {
+                background: var(--success);
+                color: #155724;
+            }
+
+            .stock.low-stock {
+                background: var(--warning);
+                color: #856404;
+            }
+
+            .stock.out-of-stock {
+                background: var(--danger);
+                color: #721c24;
+            }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 20px;
+        }
+
+            .status-badge.active {
+                background: var(--success);
+                color: #155724;
+            }
+
+            .status-badge.inactive {
+                background: var(--danger);
+                color: #721c24;
+            }
+
+        .featured-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 20px;
+        }
+
+            .featured-badge.active {
+                background: var(--info);
+                color: #0c5460;
+            }
+
+            .featured-badge.inactive {
+                background: var(--light-gray);
+                color: var(--gray);
+            }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: var(--info);
+            color: white;
+            text-decoration: none;
+        }
+
+            .btn-edit:hover {
+                background: #138496;
+                text-decoration: none;
+                color: white;
+            }
+
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+            .btn-delete:hover {
+                background: #c82333;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+            .empty-state i {
+                font-size: 64px;
+                margin-bottom: 20px;
+                opacity: 0.5;
+            }
+
+            .empty-state h3 {
+                font-size: 20px;
+                margin-bottom: 10px;
+                color: var(--dark);
+            }
+
+            .empty-state p {
+                font-size: 16px;
+                margin: 0;
+            }
+
+        @@media (max-width: 768px) {
+            .admin-products {
+                padding: 20px 0;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .table-header, .table-row {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .stock, .status-badge, .featured-badge {
+                margin-left: 0;
+            }
+
+            .actions {
+                justify-content: center;
+            }
+        }
+    </style>
+}
+
+<div class="admin-products">
+    <div class="container">
+        <div class="admin-header">
+            <h1>Управление товарами</h1>
+            <a href="@Url.Action("AddProduct", "Admin")" class="add-btn">+ Добавить товар</a>
+        </div>
+
+        <!-- Строка поиска -->
+        <div class="search-box">
+            <form id="searchForm" class="search-form">
+                <input type="text" id="searchQuery" class="search-input" placeholder="Поиск по названию товара..." value="@Context.Request.Query["search"]" />
+                @* <button type="submit" class="search-btn">Поиск</button> *@
+            </form>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="products-table">
+                <div class="table-header">
+                    <div>Товар</div>
+                    <div>Цена</div>
+                    <div>Наличие</div>
+                    <div>Статус</div>
+                    <div>Особый</div>
+                    <div>Действия</div>
+                </div>
+
+                @foreach (var product in Model)
+                {
+                    <div class="table-row">
+                        <div class="product-info">
+                            <h4>@product.ProductName</h4>
+                            <p>@product.SKU</p>
+                        </div>
+                        <div class="price">@product.Price.ToString("N2") ₽</div>
+                        <div>
+                            @{
+                                var stockClass = product.StockQuantity > product.MinStockLevel ? "in-stock" :
+                                product.StockQuantity > 0 ? "low-stock" : "out-of-stock";
+                                var stockText = product.StockQuantity > product.MinStockLevel ? "В наличии" :
+                                product.StockQuantity > 0 ? "Мало" : "Нет в наличии";
+                            }
+                            <span class="stock @stockClass">@stockText (@product.StockQuantity)</span>
+                        </div>
+                        <div>
+                            <span class="status-badge @(product.IsActive ? "active" : "inactive")">
+                                @(product.IsActive ? "Активен" : "Неактивен")
+                            </span>
+                        </div>
+                        <div>
+                            <span class="featured-badge @(product.IsFeatured ? "active" : "inactive")">
+                                @(product.IsFeatured ? "Да" : "Нет")
+                            </span>
+                        </div>
+                        <div class="actions">
+                            <a href="@Url.Action("EditProduct", "Admin", new { id = product.ProductID })" class="btn-edit">Редактировать</a>
+                            <button class="btn-delete" onclick="deleteProduct(@product.ProductID, '@product.ProductName')">Удалить</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i>📦</i>
+                <h3>Товаров пока нет</h3>
+                <p>Добавьте первый товар в ваш магазин</p>
+                <a href="@Url.Action("AddProduct", "Admin")" class="add-btn" style="margin-top: 20px;">+ Добавить товар</a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Поиск товаров
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const searchQuery = document.getElementById('searchQuery').value;
+            window.location.href = '@Url.Action("Products", "Admin")' + '?search=' + encodeURIComponent(searchQuery);
+        });
+
+                function deleteProduct(productId, productName) {
+            if (confirm(`Вы уверены, что хотите удалить товар "${productName}"?`)) {
+                // Показываем индикатор загрузки
+                const deleteBtn = event.target;
+                const originalText = deleteBtn.textContent;
+                deleteBtn.textContent = 'Удаление...';
+                deleteBtn.disabled = true;
+
+                fetch('@Url.Action("DeleteProduct", "Admin")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({ id: productId })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        showNotification(data.message, 'success');
+                        // Удаляем строку из таблицы или перезагружаем страницу
+                        const productRow = event.target.closest('.table-row');
+                        if (productRow) {
+                            productRow.remove();
+
+                            // Проверяем, остались ли товары
+                            const remainingProducts = document.querySelectorAll('.table-row').length;
+                            if (remainingProducts === 0) {
+                                // Показываем сообщение о пустом списке
+                                document.querySelector('.products-table').innerHTML = `
+                                    <div class="empty-state">
+                                        <i>📦</i>
+                                        <h3>Товаров пока нет</h3>
+                                        <p>Добавьте первый товар в ваш магазин</p>
+                                        <a href="@Url.Action("AddProduct", "Admin")" class="add-btn" style="margin-top: 20px;">+ Добавить товар</a>
+                                    </div>
+                                `;
+                            }
+                        } else {
+                            // Если не нашли строку, перезагружаем страницу
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1000);
+                        }
+                    } else {
+                        showNotification(data.message, 'error');
+                        // Возвращаем кнопку в исходное состояние
+                        deleteBtn.textContent = originalText;
+                        deleteBtn.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('Произошла ошибка при удалении товара', 'error');
+                    // Возвращаем кнопку в исходное состояние
+                    deleteBtn.textContent = originalText;
+                    deleteBtn.disabled = false;
+                });
+            }
+        }
+    </script>
+}

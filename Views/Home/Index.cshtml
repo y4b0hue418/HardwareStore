@@ -1,0 +1,84 @@
+﻿@model HardwareStore.Controllers.HomeViewModel
+@{
+    ViewData["Title"] = "HardwareStore - Магазин компьютерных товаров";
+}
+
+<!-- Герой секция -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-container">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <h1>HARDWARESTORE</h1>
+                <p>Новые игровые компьютеры уже здесь</p>
+                <a asp-controller="Catalog" asp-action="Index" class="btn">Смотреть каталог</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* <!-- Секция категорий -->
+<section class="categories">
+    <div class="container">
+        <h2 class="section-title">Категории товаров</h2>
+        <p class="section-subtitle">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Scelerisque in est dui, aliquam, tempor. Faucibus morbi turpis. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        <div class="category-grid">
+            @foreach (var category in Model.Categories)
+            {
+                <a href="#" class="category-card">
+                    <div class="category-img">💻</div>
+                    <div class="category-content">
+                        <h3>@category.CategoryName</h3>
+                        <p>@category.CategoryDescription</p>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</section> *@
+
+<!-- Секция популярных товаров -->
+<section class="featured-products">
+    <div class="container">
+        <h2 class="section-title">Популярные товары</h2>
+        <div class="product-grid">
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                <div class="product-card">
+                    <div class="product-img">
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@product.ProductID" class="product-image-link">
+                            <img src="@product.ImageUrl" alt="@product.ProductName"
+                                 onerror="this.src='/images/products/default.png'">
+                        </a>
+                        @if (product.StockQuantity < 5)
+                        {
+                            <div class="product-badge">Осталось мало</div>
+                        }
+                    </div>
+                    <div class="product-content">
+                        <h3>@product.ProductName</h3>
+                        <p>@product.ProductDescription</p>
+                        <div class="product-price">
+                            @product.Price.ToPriceString()
+                            @if (product.OldPrice.HasValue)
+                            {
+                                <span class="old-price">@product.OldPrice.Value.ToPriceString()</span>
+                            }
+                        </div>
+                        <button class="add-to-cart" data-product-id="@product.ProductID">В корзину</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Модальные окна -->
+<partial name="_LoginModal" />
+<partial name="_RegisterModal" />
+
+@section Scripts {
+    <script>
+        // Дополнительные скрипты для главной страницы
+    </script>
+}

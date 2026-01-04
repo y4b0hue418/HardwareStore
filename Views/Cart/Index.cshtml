@@ -1,0 +1,532 @@
+﻿@model HardwareStore.Models.ViewModels.CartViewModel
+@{
+    ViewData["Title"] = "Корзина - HardwareStore";
+}
+
+<!-- Добавим скрытые поля с информацией об авторизации -->
+<div id="authData"
+     data-user-authenticated="@ViewData["IsAuthenticated"]"
+     data-user-name="@ViewData["UserName"]"
+     style="display: none;">
+</div>
+
+<!-- Хлебные крошки -->
+<div class="container">
+    <div class="breadcrumbs">
+        <a asp-controller="Home" asp-action="Index">Главная</a> / Корзина
+    </div>
+</div>
+
+<!-- Остальная часть кода остается без изменений -->
+
+<!-- Секция корзины -->
+<section class="cart">
+    <div class="container">
+        <div class="cart-header">
+            <h1 class="cart-title">Корзина</h1>
+            <div class="cart-summary">
+                <span id="cartItemsCount">@Model.TotalItems</span> товаров на сумму
+                <span id="cartTotalAmount">@Model.TotalAmount.ToPriceString()</span>
+            </div>
+        </div>
+
+        <div class="cart-content">
+            @if (Model.CartItems.Any())
+            {
+                <div class="cart-items">
+                    <div class="cart-items-header">
+                        <div class="product-info">Товар</div>
+                        <div class="product-price">Цена</div>
+                        <div class="product-quantity">Количество</div>
+                        <div class="product-total">Сумма</div>
+                        <div class="product-actions">Действия</div>
+                    </div>
+
+                    <div class="cart-items-list" id="cartItemsList">
+                        @foreach (var item in Model.CartItems)
+                        {
+                            <div class="cart-item" data-cart-item-id="@item.CartItemID">
+                                <div class="product-info">
+                                    <div class="product-image">
+                                        <img src="@item.ImageUrl" alt="@item.ProductName" onerror="this.src='/images/products/default.png'">
+                                    </div>
+                                    <div class="product-details">
+                                        <h3 class="product-name">@item.ProductName</h3>
+                                        <p class="product-brand">@item.BrandName</p>
+                                    </div>
+                                </div>
+
+                                <div class="product-price">
+                                    <span class="price">@item.Price.ToPriceString()</span>
+                                </div>
+
+                                <div class="product-quantity">
+                                    <div class="quantity-controls">
+                                        <button class="quantity-btn minus" data-action="decrease">-</button>
+                                        <input type="number" class="quantity-input" value="@item.Quantity" min="1" max="99">
+                                        <button class="quantity-btn plus" data-action="increase">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="product-total">
+                                    <span class="total-price">@item.TotalPrice.ToPriceString()</span>
+                                </div>
+
+                                <div class="product-actions">
+                                    <button class="remove-btn" data-cart-item-id="@item.CartItemID" title="Удалить">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="cart-actions">
+                        <button class="btn-secondary" id="continueShopping">
+                            ← Продолжить покупки
+                        </button>
+                        <button class="btn-danger" id="clearCart">
+                            Очистить корзину
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cart-summary-section">
+                    <div class="order-summary">
+                        <h3>Итого</h3>
+                        <div class="summary-row">
+                            <span>Товары</span>
+                            <span id="subtotalAmount">@Model.TotalAmount.ToPriceString()</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Доставка</span>
+                            <span>Самовывоз</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Общая сумма</span>
+                            <span id="totalAmount">@Model.TotalAmount.ToPriceString()</span>
+                        </div>
+
+                        @if (ViewData["IsAuthenticated"] as bool? == true)
+                        {
+                            <button class="btn-primary btn-large" id="checkoutBtn">
+                                Перейти к оформлению
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn-primary btn-large" id="openLoginBtn">
+                                Войти для оформления заказа
+                            </button>
+                        }
+
+                        <div class="security-notice">
+                            @* 🔒 Безопасная оплата • Гарантия возврата *@
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="empty-cart">
+                    <div class="empty-cart-icon">🛒</div>
+                    <h2>Ваша корзина пуста</h2>
+                    <p>Добавьте товары из каталога, чтобы сделать заказ</p>
+                    <a asp-controller="Catalog" asp-action="Index" class="btn-primary">
+                        Перейти в каталог
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Модальные окна -->
+<partial name="_LoginModal" />
+<partial name="_RegisterModal" />
+
+@section Styles {
+    <style>
+        
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Функции для работы с корзиной
+        function initializeCartPage() {
+            // Обработчики изменения количества
+            document.querySelectorAll('.quantity-btn').forEach(btn => {
+                btn.addEventListener('click', handleQuantityChange);
+            });
+
+            // Обработчики прямого ввода количества
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('change', handleDirectQuantityChange);
+                input.addEventListener('blur', handleDirectQuantityChange);
+            });
+
+            // Обработчики удаления товаров
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', handleRemoveItem);
+            });
+
+            // Очистка корзины
+            document.getElementById('clearCart')?.addEventListener('click', handleClearCart);
+
+            // Продолжить покупки
+            document.getElementById('continueShopping')?.addEventListener('click', function() {
+                window.location.href = '/Catalog';
+            });
+
+            // Оформление заказа
+            document.getElementById('checkoutBtn')?.addEventListener('click', handleCheckout);
+
+            // Кнопка входа для оформления заказа
+            document.getElementById('openLoginBtn')?.addEventListener('click', function() {
+                const loginModal = document.getElementById('loginModal');
+                if (loginModal) {
+                    loginModal.style.display = 'block';
+                }
+            });
+        }
+
+        // Изменение количества через кнопки
+        function handleQuantityChange(e) {
+            const btn = e.target;
+            const action = btn.getAttribute('data-action');
+            const cartItem = btn.closest('.cart-item');
+            const input = cartItem.querySelector('.quantity-input');
+            let quantity = parseInt(input.value);
+
+            if (action === 'increase') {
+                quantity++;
+            } else if (action === 'decrease' && quantity > 1) {
+                quantity--;
+            }
+
+            if (quantity !== parseInt(input.value)) {
+                input.value = quantity;
+                updateCartItemQuantity(cartItem, quantity);
+            }
+        }
+
+        // Прямое изменение количества через input
+        function handleDirectQuantityChange(e) {
+            const input = e.target;
+            const quantity = parseInt(input.value);
+
+            if (isNaN(quantity) || quantity < 1) {
+                input.value = 1;
+                return;
+            }
+
+            if (quantity > 99) {
+                input.value = 99;
+                return;
+            }
+
+            const cartItem = input.closest('.cart-item');
+            updateCartItemQuantity(cartItem, quantity);
+        }
+
+        // Обновление количества товара в корзине
+        function updateCartItemQuantity(cartItem, quantity) {
+            const cartItemId = cartItem.getAttribute('data-cart-item-id');
+            const priceElement = cartItem.querySelector('.price');
+            const totalPriceElement = cartItem.querySelector('.total-price');
+            const unitPrice = parseFloat(priceElement.textContent.replace(/[^\d.,]/g, '').replace(',', '.'));
+
+            // Временно обновляем отображение для мгновенной обратной связи
+            const newTotal = unitPrice * quantity;
+            totalPriceElement.textContent = formatPrice(newTotal);
+
+            fetch('/Cart/UpdateQuantity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({
+                    cartItemId: parseInt(cartItemId),
+                    quantity: quantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Обновляем общие суммы
+                    updateCartDisplay(data);
+
+                    // Если количество 0, удаляем элемент
+                    if (quantity === 0) {
+                        cartItem.remove();
+                        checkEmptyCart();
+                    }
+                } else {
+                    showNotification(data.message, 'error');
+                    // Возвращаем предыдущее значение
+                    const input = cartItem.querySelector('.quantity-input');
+                    input.value = input.defaultValue;
+                    // Восстанавливаем сумму
+                    totalPriceElement.textContent = formatPrice(unitPrice * parseInt(input.value));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Произошла ошибка при обновлении количества', 'error');
+                // Возвращаем предыдущее значение
+                const input = cartItem.querySelector('.quantity-input');
+                input.value = input.defaultValue;
+                // Восстанавливаем сумму
+                totalPriceElement.textContent = formatPrice(unitPrice * parseInt(input.value));
+            });
+        }
+
+        // Удаление товара из корзины
+        function handleRemoveItem(e) {
+            const btn = e.target;
+            const cartItemId = btn.getAttribute('data-cart-item-id');
+            const cartItem = btn.closest('.cart-item');
+
+            if (!confirm('Вы уверены, что хотите удалить товар из корзины?')) {
+                return;
+            }
+
+            fetch('/Cart/RemoveItem', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({
+                    cartItemId: parseInt(cartItemId)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    cartItem.remove();
+                    updateCartDisplay(data);
+                    checkEmptyCart();
+                    showNotification('Товар удален из корзины', 'success');
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Произошла ошибка при удалении товара', 'error');
+            });
+        }
+
+        // Очистка корзины
+        function handleClearCart() {
+            if (!confirm('Вы уверены, что хотите очистить корзину?')) {
+                return;
+            }
+
+            fetch('/Cart/Clear', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('cartItemsList').innerHTML = '';
+                    updateCartDisplay(data);
+                    checkEmptyCart();
+                    showNotification('Корзина очищена', 'success');
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Произошла ошибка при очистке корзины', 'error');
+            });
+        }
+
+        // Оформление заказа
+        function handleCheckout() {
+            const authData = document.getElementById('authData');
+            const isAuthenticated = authData.getAttribute('data-user-authenticated') === 'True';
+
+            if (!isAuthenticated) {
+                showNotification('Для оформления заказа необходимо авторизоваться', 'warning');
+                const loginModal = document.getElementById('loginModal');
+                if (loginModal) {
+                    loginModal.style.display = 'block';
+                }
+                return;
+            }
+
+            showCheckoutModal();
+        }
+
+        // Показ модального окна подтверждения заказа
+        function showCheckoutModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 500px;">
+                    <div class="modal-header">
+                        <h2>Подтверждение заказа</h2>
+                        <span class="close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="checkout-summary">
+                            <h3>Детали заказа</h3>
+                            <div class="summary-item">
+                                <span>Количество товаров:</span>
+                                <span>${document.getElementById('cartItemsCount').textContent} шт.</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Общая сумма:</span>
+                                <span>${document.getElementById('totalAmount').textContent}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Способ оплаты:</span>
+                                <span>Наличные при получении</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="orderNotes">Примечание к заказу (необязательно):</label>
+                            <textarea id="orderNotes" class="form-control" rows="3" placeholder="Ваши пожелания..."></textarea>
+                        </div>
+
+                        <button class="submit-btn" id="confirmOrderBtn">
+                            <span class="btn-text">Подтвердить заказ</span>
+                            <span class="btn-spinner" style="display: none;">⏳</span>
+                        </button>
+
+                        <div class="auth-link">
+                            <a href="#" onclick="this.parentElement.parentElement.parentElement.parentElement.remove()">Отмена</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // Обработчик подтверждения заказа
+            document.getElementById('confirmOrderBtn').addEventListener('click', confirmOrder);
+
+            // Закрытие по клику вне модального окна
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // Подтверждение заказа
+        function confirmOrder() {
+            const btn = document.getElementById('confirmOrderBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const btnSpinner = btn.querySelector('.btn-spinner');
+            const notes = document.getElementById('orderNotes').value;
+
+            // Показываем загрузку
+            btnText.style.display = 'none';
+            btnSpinner.style.display = 'inline';
+            btn.disabled = true;
+
+            fetch('/Cart/CreateOrder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({
+                    notes: notes,
+                    paymentMethod: 'Наличные при получении'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    // Закрываем модальное окно
+                    document.querySelector('.modal').remove();
+
+                    // Перенаправляем на страницу заказов
+                    setTimeout(() => {
+                        window.location.href = '/Cart/Orders';
+                    }, 1500);
+                } else {
+                    showNotification(data.message, 'error');
+                    // Возвращаем кнопку в исходное состояние
+                    btnText.style.display = 'inline';
+                    btnSpinner.style.display = 'none';
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Произошла ошибка при оформлении заказа', 'error');
+                btnText.style.display = 'inline';
+                btnSpinner.style.display = 'none';
+                btn.disabled = false;
+            });
+        }
+
+        // Обновление отображения корзины
+        function updateCartDisplay(data) {
+            // Обновляем счетчик товаров
+            const itemsCountElement = document.getElementById('cartItemsCount');
+            const cartCounter = document.querySelector('.cart-counter');
+
+            if (itemsCountElement) itemsCountElement.textContent = data.cartItemsCount || 0;
+            if (cartCounter) {
+                cartCounter.textContent = data.cartItemsCount || 0;
+                cartCounter.style.display = data.cartItemsCount > 0 ? 'flex' : 'none';
+            }
+
+            // Обновляем суммы
+            const totalAmountElement = document.getElementById('totalAmount');
+            const subtotalAmountElement = document.getElementById('subtotalAmount');
+            const cartTotalAmountElement = document.getElementById('cartTotalAmount');
+
+            if (totalAmountElement) totalAmountElement.textContent = formatPrice(data.totalAmount);
+            if (subtotalAmountElement) subtotalAmountElement.textContent = formatPrice(data.totalAmount);
+            if (cartTotalAmountElement) cartTotalAmountElement.textContent = formatPrice(data.totalAmount);
+        }
+
+        // Проверка пустой корзины
+        function checkEmptyCart() {
+            const cartItems = document.querySelectorAll('.cart-item');
+            const emptyCart = document.querySelector('.empty-cart');
+            const cartContent = document.querySelector('.cart-content');
+
+            if (cartItems.length === 0 && !emptyCart) {
+                cartContent.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <h2>Ваша корзина пуста</h2>
+                        <p>Добавьте товары из каталога, чтобы сделать заказ</p>
+                        <a href="/Catalog" class="btn-primary">Перейти в каталог</a>
+                    </div>
+                `;
+            }
+        }
+
+        // Форматирование цены
+        function formatPrice(price) {
+            return new Intl.NumberFormat('ru-RU', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(price) + ' ₽';
+        }
+
+        // Инициализация страницы корзины
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCartPage();
+        });
+    </script>
+}
+}
